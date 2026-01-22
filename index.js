@@ -1,86 +1,117 @@
 const pizzas = [
   {
     id: 1,
-    nombre: "Pizza de Muzzarella",
+    nombre: "Mozzarella Pizza",
     precio: 500,
-    ingredientes: ["Muzzarella", "Tomate", "Aceitunas"],
+    ingredientes: ["Mozzarella", "Tomato", "Olives"],
     imagen: "./img/muzzarella.png",
   },
   {
     id: 2,
-    nombre: "Pizza de Cebolla",
+    nombre: "Onion Pizza",
     precio: 1500,
-    ingredientes: ["Muzzarella", "Tomate", "Cebolla"],
+    ingredientes: ["Mozzarella", "Tomato", "Onion"],
     imagen: "./img/cebolla.png",
   },
   {
     id: 3,
-    nombre: "Pizza 4 Quesos",
+    nombre: "Four Cheese Pizza",
     precio: 1380,
-    ingredientes: ["Muzzarella", "Tomate", "Queso Azul", "Parmesano", "Roquefort"],
+    ingredientes: ["Mozzarella", "Tomato", "Blue Cheese", "Parmesan", "Roquefort"],
     imagen: "./img/4quesos.png",
   },
   {
     id: 4,
-    nombre: "Pizza Especial",
+    nombre: "Special Pizza",
     precio: 1000,
-    ingredientes: ["Muzzarella", "Tomate", "Rúcula", "Jamón"],
+    ingredientes: ["Mozzarella", "Tomato", "Rúcula", "Ham"],
     imagen: "./img/especial.png",
   },
   {
     id: 5,
-    nombre: "Pizza con Ananá",
+    nombre: "Pineapple Pizza",
     precio: 600,
-    ingredientes: ["Muzzarella", "Tomate", "Piña"],
+    ingredientes: ["Mozzarella", "Tomato", "Pineapple"],
     imagen: "./img/anana.png",
   },
+  {
+    id: 6,
+    nombre: "Olive Pizza",
+    precio: 800,
+    ingredientes: ["Mozzarella", "Tomato", "Olives"],
+    imagen: "./img/aceituna.jfif",
+  },
+  {
+    id: 7,
+    nombre: "Napolitana Pizza",
+    precio: 1100,
+    ingredientes: ["Mozzarella", "Tomato", "Anchovies"],
+    imagen: "./img/napolitana.jfif",
+  },
+  {
+    id: 8,
+    nombre: "Chicken Pizza",
+    precio: 1200,
+    ingredientes: ["Mozzarella", "Tomato", "Chicken"],
+    imagen: "./img/pollo.jfif",
+  },
+  {
+    id: 9,
+    nombre: "Salami Pizza",
+    precio: 1300,
+    ingredientes: ["Mozzarella", "Tomato", "Salame"],
+    imagen: "./img/salame.jfif",
+  },
+  {
+    id: 10,
+    nombre: "Mushroom Pizza",
+    precio: 1400,
+    ingredientes: ["Mozzarella", "Tomato", "Mushrooms"],
+    imagen: "./img/champiñon.jfif",
+  }
 ];
 
+const input = document.getElementById("pizzaInput");
+const resultContainer = document.getElementById("resultContainer");
 
-document.addEventListener('DOMContentLoaded', function() {
-  const form = document.getElementById('searchForm');
-  const resultContainer = document.getElementById('resultContainer');
-  const button = document.querySelector('.button.fill');
-
-  button.addEventListener('click', function(event) {
-      event.preventDefault();
-      const inputValue = document.getElementById('pizzaId').value;
-      if (!isNaN(inputValue) && inputValue.trim() !== '') {
-          const pizzaId = parseInt(inputValue);
-          const pizza = pizzas.find(pizza => pizza.id === pizzaId);
-          if (pizza) {
-              resultContainer.innerHTML = `
-                  <div class="card">
-                      <img src="${pizza.imagen}" alt="${pizza.nombre}">
-                      <div class="card-content">
-                          <h3>${pizza.nombre}</h3>
-                          <p>Precio: $${pizza.precio}</p>
-                      </div>
-                  </div>
-              `;
-              // Guardar la última pizza buscada en localStorage
-              localStorage.setItem('lastPizza', JSON.stringify(pizza));
-          } else {
-              resultContainer.innerHTML = '<p class="error">Lo que ingresaste no es válido.</p>';
-          }
-      } else {
-          resultContainer.innerHTML = '<p class="error">Debes ingresar un número válido.</p>';
-      }
-  });
-
-  // Obtener la última pizza buscada de localStorage y mostrarla al cargar la página
-  const lastPizza = JSON.parse(localStorage.getItem('lastPizza'));
-  if (lastPizza) {
-      resultContainer.innerHTML = `
-          <div class="card">
-              <img src="${lastPizza.imagen}" alt="${lastPizza.nombre}">
-              <div class="card-content">
-                  <h3>${lastPizza.nombre}</h3>
-                  <p>Precio: $${lastPizza.precio}</p>
-              </div>
-          </div>
-      `;
+/* 👉 Renderiza cards */
+function renderPizzas(lista) {
+  if (lista.length === 0) {
+    resultContainer.innerHTML = `<p class="error">Not found 🍕</p>`;
+    return;
   }
+
+resultContainer.innerHTML = lista.map(pizza => `
+  <div class="card">
+    <img class="card-img" src="${pizza.imagen}" alt="${pizza.nombre}">
+    <div class="card-content">
+      <h3 class="card-title">${pizza.nombre}</h3>
+      <p class="card-price">$${pizza.precio}</p>
+      <p class="card-ingredients">
+        <strong>Ingredientes:</strong> ${pizza.ingredientes.join(", ")}
+      </p>
+    </div>
+  </div>
+`).join("");
+}
+
+/* 👉 Mostrar TODAS al cargar */
+renderPizzas(pizzas);
+
+/* 👉 BÚSQUEDA EN TIEMPO REAL */
+input.addEventListener("input", () => {
+  const value = input.value.toLowerCase().trim();
+
+  const filtered = pizzas.filter(pizza =>
+    pizza.nombre.toLowerCase().includes(value) ||
+    pizza.ingredientes.some(ing =>
+      ing.toLowerCase().includes(value)
+    )
+  );
+
+  renderPizzas(filtered);
 });
+
+
 
 
